@@ -4,60 +4,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DHS Testnet Pi Sign-In</title>
-  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <title>DHS Testnet - Pi Sign-In</title>
 </head>
 <body>
   <h2>Direna Health Support</h2>
   <p>Testnet Pi Authentication</p>
 
-  <button id="login" disabled>Loading Pi SDK...</button>
-  <p id="status">Initializing Pi Sign-In...</p>
+  <button id="login">Sign in with Pi</button>
+  <p id="status">Ready to sign in.</p>
 
   <script>
+    const CLIENT_ID =
+      "9VJEgRvvsWkl-irIipoxLCVkNLNzcBjDOTh-cv-9PjU";
+
+    const REDIRECT_URI =
+      "https://direnahealths.github.io/signin/callback";
+
     const login = document.getElementById("login");
     const status = document.getElementById("status");
 
-    async function initializePi() {
-      try {
-        if (!window.Pi) {
-          throw new Error("Pi SDK could not load.");
-        }
-
-        await Pi.init({ version: "2.0" });
-
-        login.disabled = false;
-        login.textContent = "Sign in with Pi";
-        status.textContent = "Pi SDK ready.";
-
-      } catch (error) {
-        status.textContent = error.message;
-      }
-    }
-
-    login.addEventListener("click", async () => {
+    login.addEventListener("click", () => {
       try {
         login.disabled = true;
-        status.textContent = "Opening Pi Sign-In...";
+        status.textContent = "Connecting to Pi OAuth...";
 
         const state = crypto.randomUUID();
 
-        sessionStorage.setItem("pi_oauth_state", state);
+        sessionStorage.setItem(
+          "pi_oauth_state",
+          state
+        );
 
-        Pi.signIn({
-          clientId: "9VJEgRvvsWkl-irIipoxLCVkNLNzcBjDOTh-cv-9PjU",
-          redirectUri: "https://direnahealths.github.io/signin/callback",
-          scopes: ["username", "wallet_address"],
-          state: state
-        });
+        const authURL = new URL(
+          "https://accounts.pinet.com/oauth/authorize"
+        );
+
+        authURL.searchParams.set(
+          "response_type", "token"
+        );
+
+        authURL.searchParams.set(
+          "client_id", CLIENT_ID
+        );
+
+        authURL.searchParams.set(
+          "redirect_uri", REDIRECT_URI
+        );
+
+        authURL.searchParams.set(
+          "scope", "username wallet_address"
+        );
+
+        authURL.searchParams.set(
+          "state", state
+        );
+
+        window.location.assign(authURL.toString());
 
       } catch (error) {
-        status.textContent = "Sign-In error: " + error.message;
+        status.textContent =
+          "Sign-In Error: " + error.message;
+
         login.disabled = false;
       }
     });
-
-    initializePi();
   </script>
 </body>
 </html>
