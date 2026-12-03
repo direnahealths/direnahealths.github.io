@@ -10,23 +10,54 @@
 <body>
   <h2>Direna Health Support</h2>
   <p>Testnet Pi Authentication</p>
-  <button id="login">Sign in with Pi</button>
+
+  <button id="login" disabled>Loading Pi SDK...</button>
+  <p id="status">Initializing Pi Sign-In...</p>
 
   <script>
-    Pi.init({ version: "2.0" });
+    const login = document.getElementById("login");
+    const status = document.getElementById("status");
 
-    document.getElementById("login").onclick = function () {
-      const state = crypto.randomUUID();
+    async function initializePi() {
+      try {
+        if (!window.Pi) {
+          throw new Error("Pi SDK could not load.");
+        }
 
-      sessionStorage.setItem("pi_oauth_state", state);
+        await Pi.init({ version: "2.0" });
 
-      Pi.signIn({
-        clientId: "9VJEgRvvsWkl-irIipoxLCVkNLNzcBjDOTh-cv-9PjU",
-        redirectUri: "https://direnahealths.github.io/signin/callback",
-        scopes: ["username", "wallet_address"],
-        state: state
-      });
-    };
+        login.disabled = false;
+        login.textContent = "Sign in with Pi";
+        status.textContent = "Pi SDK ready.";
+
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    login.addEventListener("click", async () => {
+      try {
+        login.disabled = true;
+        status.textContent = "Opening Pi Sign-In...";
+
+        const state = crypto.randomUUID();
+
+        sessionStorage.setItem("pi_oauth_state", state);
+
+        Pi.signIn({
+          clientId: "9VJEgRvvsWkl-irIipoxLCVkNLNzcBjDOTh-cv-9PjU",
+          redirectUri: "https://direnahealths.github.io/signin/callback",
+          scopes: ["username", "wallet_address"],
+          state: state
+        });
+
+      } catch (error) {
+        status.textContent = "Sign-In error: " + error.message;
+        login.disabled = false;
+      }
+    });
+
+    initializePi();
   </script>
 </body>
 </html>
