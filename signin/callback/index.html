@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DHS Pi Sign-In Callback</title>
+</head>
+<body>
+  <h2>Direna Health Support</h2>
+  <p id="status">Processing Pi authentication...</p>
+
+  <script>
+    const status = document.getElementById("status");
+    const params = new URLSearchParams(window.location.search);
+
+    const code = params.get("code");
+    const state = params.get("state");
+    const savedState = sessionStorage.getItem("pi_oauth_state");
+
+    if (!code || !state) {
+      status.textContent = "Authentication response is incomplete.";
+    } else if (!savedState || state !== savedState) {
+      status.textContent = "Authentication state verification failed.";
+    } else {
+      sessionStorage.removeItem("pi_oauth_state");
+      status.textContent =
+        "Pi authorization response received. Backend verification is still required.";
+    }
+  </script>
+</body>
+</html>
