@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DHS Testnet Pi Sign-In</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+  <h2>Direna Health Support</h2>
+  <p>Testnet Pi Authentication</p>
+  <button id="login">Sign in with Pi</button>
+
+  <script>
+    Pi.init({ version: "2.0" });
+
+    document.getElementById("login").onclick = function () {
+      const state = crypto.randomUUID();
+
+      sessionStorage.setItem("pi_oauth_state", state);
+
+      Pi.signIn({
+        clientId: "9VJEgRvvsWkl-irIipoxLCVkNLNzcBjDOTh-cv-9PjU",
+        redirectUri: "https://direnahealths.github.io/signin/callback",
+        scopes: ["username", "wallet_address"],
+        state: state
+      });
+    };
+  </script>
+</body>
+</html>
